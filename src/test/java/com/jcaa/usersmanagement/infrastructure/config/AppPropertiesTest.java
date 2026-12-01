@@ -154,4 +154,17 @@ class AppPropertiesTest {
         () -> appProperties.getInt(KEY_STRING),
         "must throw NumberFormatException when the key value is a non-numeric string");
   }
+
+  @Test
+  @DisplayName("get() resolves ${ENV_VAR} placeholders when present and preserves unset placeholders")
+  void shouldResolveEnvironmentPlaceholders() throws IOException {
+    final String content = "db.password=${DB_PASS}\nsmtp.password=${SMTP_PASS}\n";
+    try (final InputStream stream =
+        new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8))) {
+      final AppProperties loaded =
+          new AppProperties(stream, name -> "DB_PASS".equals(name) ? "secret123" : null);
+      assertEquals("secret123", loaded.get("db.password"));
+      assertEquals("${SMTP_PASS}", loaded.get("smtp.password"));
+    }
+  }
 }

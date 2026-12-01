@@ -13,13 +13,18 @@ public final class Main {
 
   public static void main(final String[] args) {
     log.info("Starting Users Management System...");
-    final DependencyContainer container = new DependencyContainer();
+    final DependencyContainer container = DependencyContainer.resilient();
     try (final Scanner scanner = new Scanner(System.in)) {
+      final ConsoleIO console = new ConsoleIO(scanner, System.out);
+      container.startupDatabaseError().ifPresent(error -> {
+        console.println("  Warning: Could not connect to remote database: " + error);
+        console.println("  The menu remains available; you can retry once the database is reachable.");
+      });
       new UserManagementCli(
               container.userController(),
               container.ninoController(),
               container.reportController(),
-              new ConsoleIO(scanner, System.out))
+              console)
           .start();
     }
   }
