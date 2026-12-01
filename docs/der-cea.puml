@@ -1,0 +1,42 @@
+@startuml der-cea
+hide circle
+skinparam linetype ortho
+
+entity "users" as users {
+  * id : VARCHAR(36) <<PK>>
+  --
+  * name : VARCHAR(100)
+  * email : VARCHAR(150) <<UNIQUE>>
+  * password : VARCHAR(255)
+  * role : VARCHAR(20)
+  * status : VARCHAR(20)
+  * created_at : TIMESTAMP
+  * updated_at : TIMESTAMP
+}
+
+entity "ninos" as ninos {
+  * identity_number : VARCHAR(15) <<PK>>
+  --
+  * enrollment_number : VARCHAR(150)
+  * name : VARCHAR(100)
+  * birth_date : DATE
+  * admission_date : DATE
+    discharge_date : DATE
+  * created_at : TIMESTAMP
+  * updated_at : TIMESTAMP
+}
+
+entity "seguimientos" as seguimientos {
+  * id : SERIAL <<PK>>
+  --
+  * nino_identity : VARCHAR(15) <<FK>>
+  * seguimiento_date : DATE
+  * professional : VARCHAR(100)
+  * notes : VARCHAR(255)
+  * status : VARCHAR(20)
+  * created_at : TIMESTAMP
+}
+
+ninos ||--o{ seguimientos : "tiene (1:N)"
+
+@enduml
