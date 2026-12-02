@@ -80,4 +80,23 @@ class DatabaseConnectionFactoryTest {
           "must throw PersistenceException when DriverManager throws SQLException");
     }
   }
+
+  @Test
+  @DisplayName("createResilientConnection() reconnects lazily when initial connection is null")
+  void shouldReconnectLazilyWhenInitialConnectionIsNull() throws SQLException {
+    try (final MockedStatic<DriverManager> mockedDriverManager = mockStatic(DriverManager.class)) {
+      mockedDriverManager
+          .when(() -> DriverManager.getConnection(any(), any(), any()))
+          .thenReturn(mockConnection);
+      when(mockConnection.isClosed()).thenReturn(false);
+
+      final Connection resilient = DatabaseConnectionFactory.createResilientConnection(config, null);
+
+      assertTrue(resilient.isClosed());
+      resilient.prepareStatement("SELECT 1");
+      assertFalse(resilient.isClosed());
+      verify(mockConnection).prepareStatement("SELECT 1");
+      mockedDriverManager.verify(() -> DriverManager.getConnection(any(), any(), any()));
+    }
+  }
 }

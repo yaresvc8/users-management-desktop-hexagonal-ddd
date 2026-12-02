@@ -134,12 +134,13 @@ Se implementó el patrón Strategy:
 - **5 consultas CEA**: Q1-Q5 implementadas y documentadas.
 - **Filtros parametrizados**: Q2, Q3, Q4.
 - **Cruce entre tablas**: Q3 y Q4 usan `JOIN` entre `ninos` y `seguimientos`.
-- **Agregación**: Q4 (`COUNT`, `MAX`) y Q5 (`GROUP BY YEAR`, `SUM/COUNT`).
-- **SQL + JDBC sin ORM**: `PreparedStatement` en adaptador MySQL.
-- **BD externa**: configurable por `application.properties`; scripts DDL/DML incluidos.
+- **Agregación**: Q4 (`COUNT`, `MAX`) y Q5 (`GROUP BY EXTRACT(YEAR ...)`, `SUM/COUNT`).
+- **SQL + JDBC sin ORM**: `PreparedStatement` en adaptador JDBC (PostgreSQL/Supabase).
+- **BD externa**: configurable por `application.properties` y variables de entorno `${DB_PASS}` / `${SMTP_PASS}`; scripts DDL/DML incluidos.
+- **Modelos**: DER en `docs/der-cea.puml` y modelo relacional en `docs/modelo-relacional-cea.puml`.
 - **Strategy**: `ReportExporterPort` + exportadores por formato.
-- **Correo externo SMTP**: reutiliza `EmailSenderPort`/JavaMail, configurable para Brevo u otro proveedor.
-- **Manejo de fallos**: errores de reporte/export/notificación se capturan y la app vuelve al menú.
+- **Correo externo SMTP**: reutiliza `EmailSenderPort`/JavaMail, configurable para Gmail, Brevo u otro proveedor.
+- **Manejo de fallos**: errores de BD al iniciar o en consulta, exportación o notificación se capturan y la app permanece en el menú.
 
 ## 6. Cómo probar rápidamente
 

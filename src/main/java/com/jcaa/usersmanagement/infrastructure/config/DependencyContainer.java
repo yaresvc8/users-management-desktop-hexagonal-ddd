@@ -42,9 +42,9 @@ import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.Ni
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.NinoController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ReportController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
-import java.util.Map;
-
 import java.sql.Connection;
+import java.util.Map;
+import java.util.Optional;
 import jakarta.validation.Validator;
 
 public final class DependencyContainer {
@@ -65,11 +65,37 @@ public final class DependencyContainer {
   private final UserController userController;
   private final NinoController ninoController;
   private final ReportController reportController;
+  private final String startupDatabaseError;
 
   public DependencyContainer() {
-    final AppProperties properties = new AppProperties();
+    this(true);
+  }
 
-    final Connection connection = buildDatabaseConnection(properties);
+  public static DependencyContainer resilient() {
+    return new DependencyContainer(false);
+  }
+
+  private DependencyContainer(final boolean failOnConnectionError) {
+    final AppProperties properties = new AppProperties();
+    final DatabaseConfig dbConfig = buildDatabaseConfig(properties);
+
+    Connection initialConnection = null;
+    String connectionError = null;
+    if (failOnConnectionError) {
+      initialConnection = DatabaseConnectionFactory.createConnection(dbConfig);
+    } else {
+      try {
+        initialConnection = DatabaseConnectionFactory.createConnection(dbConfig);
+      } catch (final RuntimeException exception) {
+        connectionError = rootMessage(exception);
+      }
+    }
+
+    this.startupDatabaseError = connectionError;
+    final Connection connection =
+        failOnConnectionError
+            ? initialConnection
+            : DatabaseConnectionFactory.createResilientConnection(dbConfig, initialConnection);
     final UserRepositoryMySQL userRepository = new UserRepositoryMySQL(connection);
     final NinoRepositoryMySQL ninoRepository = new NinoRepositoryMySQL(connection);
 
@@ -140,15 +166,25 @@ public final class DependencyContainer {
     return reportController;
   }
 
-  private static Connection buildDatabaseConnection(final AppProperties properties) {
-    final DatabaseConfig config =
-        new DatabaseConfig(
-            properties.get(DB_HOST),
-            properties.getInt(DB_PORT),
-            properties.get(DB_NAME),
-            properties.get(DB_USER),
-            properties.get(DB_PASSWORD));
-    return DatabaseConnectionFactory.createConnection(config);
+  public Optional<String> startupDatabaseError() {
+    return Optional.ofNullable(startupDatabaseError);
+  }
+
+  private static DatabaseConfig buildDatabaseConfig(final AppProperties properties) {
+    return new DatabaseConfig(
+        properties.get(DB_HOST),
+        properties.getInt(DB_PORT),
+        properties.get(DB_NAME),
+        properties.get(DB_USER),
+        properties.get(DB_PASSWORD));
+  }
+
+  private static String rootMessage(final Throwable throwable) {
+    Throwable current = throwable;
+    while (current.getCause() != null) {
+      current = current.getCause();
+    }
+    return current.getMessage() == null ? current.toString() : current.getMessage();
   }
 
   private static SmtpConfig buildSmtpConfig(final AppProperties properties) {

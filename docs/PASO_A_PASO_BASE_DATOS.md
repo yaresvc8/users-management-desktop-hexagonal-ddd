@@ -9,19 +9,19 @@ Esta guía explica cómo crear la base de datos remota del proyecto, cargar el e
   ```powershell
   & 'C:\Users\Songu\IntelliJ IDEA 2026.2.3\plugins\maven-plugin\lib\maven3\bin\mvn.cmd' -q -DskipTests package
   ```
-- Acceso a un servicio MySQL/MariaDB compatible en la nube (Aiven, TiDB Cloud, Supabase con compatibilidad MySQL, u otro proveedor equivalente).
+- Acceso a un servicio PostgreSQL en la nube (por ejemplo Supabase).
 - Credenciales de base de datos y, si aplica, configuración SSL del proveedor.
 
 ## 2. Crear el servicio de base de datos
 
-1. Ingresa al proveedor elegido (Aiven, TiDB Cloud, Supabase, etc.).
-2. Crea un servicio/base de datos MySQL.
+1. Ingresa al proveedor elegido (Supabase u otro compatible con PostgreSQL).
+2. Crea un proyecto/base de datos PostgreSQL.
 3. Anota los datos de conexión:
    - `host`
-   - `port`
-   - `database name`
+   - `port` (`6543` en Supabase pooler o `5432` directo)
+   - `database name` (`postgres`)
    - `username`
-   - `password`
+   - `password` (puede definirse como variable de entorno `DB_PASS`)
 4. Si el proveedor exige SSL/CA, descarga el certificado o revisa los parámetros SSL requeridos.
 5. En el firewall/reglas de acceso del proveedor, permite la IP desde la que ejecutarás la aplicación.
 
@@ -114,7 +114,7 @@ La fábrica de conexión actual está en:
 Construye la URL JDBC así:
 
 ```text
-jdbc:mysql://<host>:<port>/<db>?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+jdbc:postgresql://<host>:<port>/<db>?sslmode=require&prepareThreshold=0&connectTimeout=5
 ```
 
 Algunos proveedores remotos exigen SSL. Si la conexión falla por SSL:

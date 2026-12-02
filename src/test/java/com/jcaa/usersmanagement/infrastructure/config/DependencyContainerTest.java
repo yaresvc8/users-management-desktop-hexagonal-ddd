@@ -3,6 +3,7 @@ package com.jcaa.usersmanagement.infrastructure.config;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mockStatic;
 
@@ -102,6 +103,28 @@ class DependencyContainerTest {
           PersistenceException.class,
           DependencyContainer::new,
           "PersistenceException must propagate without wrapping when DriverManager throws SQLException");
+    }
+  }
+
+  @Test
+  @DisplayName("resilient() keeps controllers usable and exposes error when database fails at startup")
+  void shouldExposeStartupErrorAndKeepControllersWhenDatabaseFailsInResilientMode() {
+    final SQLException cause = new SQLException("Connection refused");
+    try (final MockedStatic<DriverManager> mockedDriverManager = mockStatic(DriverManager.class)) {
+      mockedDriverManager
+          .when(
+              () ->
+                  DriverManager.getConnection(
+                      any(String.class), any(String.class), any(String.class)))
+          .thenThrow(cause);
+
+      final DependencyContainer container = DependencyContainer.resilient();
+
+      assertNotNull(container.userController());
+      assertNotNull(container.ninoController());
+      assertNotNull(container.reportController());
+      assertTrue(container.startupDatabaseError().isPresent());
+      assertTrue(container.startupDatabaseError().get().contains("Connection refused"));
     }
   }
 }
