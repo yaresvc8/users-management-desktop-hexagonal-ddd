@@ -15,10 +15,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public final class NinoReportQueryMySQLAdapter implements NinoReportQueryPort {
+public final class NinoReportQueryPostgresAdapter implements NinoReportQueryPort {
   private final Connection connection;
 
-  public NinoReportQueryMySQLAdapter(final Connection connection) {
+  public NinoReportQueryPostgresAdapter(final Connection connection) {
     this.connection = connection;
   }
 
@@ -29,7 +29,7 @@ public final class NinoReportQueryMySQLAdapter implements NinoReportQueryPort {
     final List<ReportColumn> cols = List.of(
         c("identity_number","Identity"), c("name","Name"), c("enrollment_number","Enrollment"),
         c("birth_date","Birth Date"), c("admission_date","Admission Date"));
-    return run("Q1", "Niños activos", sql, cols, ps -> {});
+    return run("Q1", "NiÃ±os activos", sql, cols, ps -> {});
   }
 
   @Override
@@ -39,7 +39,7 @@ public final class NinoReportQueryMySQLAdapter implements NinoReportQueryPort {
         "ORDER BY discharge_date DESC, name ASC";
     final List<ReportColumn> cols = List.of(
         c("identity_number","Identity"), c("name","Name"), c("admission_date","Admission Date"), c("discharge_date","Discharge Date"));
-    return run("Q2", "Niños egresados por rango de fechas", sql, cols, ps -> { ps.setDate(1, Date.valueOf(from)); ps.setDate(2, Date.valueOf(to)); });
+    return run("Q2", "NiÃ±os egresados por rango de fechas", sql, cols, ps -> { ps.setDate(1, Date.valueOf(from)); ps.setDate(2, Date.valueOf(to)); });
   }
 
   @Override
@@ -50,7 +50,7 @@ public final class NinoReportQueryMySQLAdapter implements NinoReportQueryPort {
     final List<ReportColumn> cols = List.of(
         c("identity_number","Identity"), c("name","Name"), c("seguimiento_date","Follow-up Date"),
         c("professional","Professional"), c("status","Status"), c("notes","Notes"));
-    return run("Q3", "Seguimientos por niño", sql, cols, ps -> ps.setString(1, identityNumber));
+    return run("Q3", "Seguimientos por niÃ±o", sql, cols, ps -> ps.setString(1, identityNumber));
   }
 
   @Override
@@ -61,7 +61,7 @@ public final class NinoReportQueryMySQLAdapter implements NinoReportQueryPort {
     final List<ReportColumn> cols = List.of(
         c("professional","Professional"), c("identity_number","Identity"), c("name","Name"),
         c("total_seguimientos","Total Follow-ups"), c("ultimo_seguimiento","Last Follow-up"));
-    return run("Q4", "Niños atendidos por profesional", sql, cols, ps -> ps.setString(1, professional));
+    return run("Q4", "NiÃ±os atendidos por profesional", sql, cols, ps -> ps.setString(1, professional));
   }
 
   @Override
@@ -72,7 +72,7 @@ public final class NinoReportQueryMySQLAdapter implements NinoReportQueryPort {
         "FROM ninos GROUP BY EXTRACT(YEAR FROM admission_date)::INT ORDER BY anio DESC";
     final List<ReportColumn> cols = List.of(
         c("anio","Year"), c("total_ingresos","Admissions"), c("activos","Active"), c("egresados","Discharged"));
-    return run("Q5", "Resumen de admisiones por año", sql, cols, ps -> {});
+    return run("Q5", "Resumen de admisiones por aÃ±o", sql, cols, ps -> {});
   }
 
   private interface Binder { void bind(PreparedStatement ps) throws SQLException; }
@@ -96,3 +96,4 @@ public final class NinoReportQueryMySQLAdapter implements NinoReportQueryPort {
 
   private static ReportColumn c(final String key, final String label) { return new ReportColumn(key, label); }
 }
+

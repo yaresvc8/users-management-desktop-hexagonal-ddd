@@ -36,9 +36,9 @@ import com.jcaa.usersmanagement.infrastructure.adapter.export.PdfReportExporterA
 import com.jcaa.usersmanagement.infrastructure.adapter.export.XlsxReportExporterAdapter;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConfig;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConnectionFactory;
-import com.jcaa.usersmanagement.infrastructure.adapter.persistence.report.NinoReportQueryMySQLAdapter;
-import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.UserRepositoryMySQL;
-import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.NinoRepositoryMySQL;
+import com.jcaa.usersmanagement.infrastructure.adapter.persistence.report.NinoReportQueryPostgresAdapter;
+import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.UserRepositoryPostgres;
+import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.NinoRepositoryPostgres;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.NinoController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ReportController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
@@ -96,8 +96,8 @@ public final class DependencyContainer {
         failOnConnectionError
             ? initialConnection
             : DatabaseConnectionFactory.createResilientConnection(dbConfig, initialConnection);
-    final UserRepositoryMySQL userRepository = new UserRepositoryMySQL(connection);
-    final NinoRepositoryMySQL ninoRepository = new NinoRepositoryMySQL(connection);
+    final UserRepositoryPostgres userRepository = new UserRepositoryPostgres(connection);
+    final NinoRepositoryPostgres ninoRepository = new NinoRepositoryPostgres(connection);
 
     final JavaMailEmailSenderAdapter emailSender =
         new JavaMailEmailSenderAdapter(buildSmtpConfig(properties));
@@ -142,7 +142,7 @@ public final class DependencyContainer {
             getAllUsersUseCase,
             loginUseCase);
 
-    final NinoReportQueryMySQLAdapter reportQuery = new NinoReportQueryMySQLAdapter(connection);
+    final NinoReportQueryPostgresAdapter reportQuery = new NinoReportQueryPostgresAdapter(connection);
     final ExecuteNinoReportUseCase reportUseCase = new ExecuteNinoReportService(reportQuery);
     final ReportExportService reportExportService = new ReportExportService(Map.of(
         "csv", new CsvReportExporterAdapter(),
@@ -197,3 +197,5 @@ public final class DependencyContainer {
         properties.get(SMTP_FROM_NAME));
   }
 }
+
+

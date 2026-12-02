@@ -25,7 +25,7 @@ import java.util.Optional;
 
 @Log
 @RequiredArgsConstructor
-public final class UserRepositoryMySQL
+public final class UserRepositoryPostgres
     implements SaveUserPort,
         UpdateUserPort,
         GetUserByIdPort,
@@ -158,3 +158,4 @@ public final class UserRepositoryMySQL
         .orElseThrow(() -> UserNotFoundException.becauseIdWasNotFound(userId.value()));
   }
 }
+

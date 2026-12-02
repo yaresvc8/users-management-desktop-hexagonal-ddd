@@ -21,7 +21,7 @@ Aplicación Java 17 de consola (hexagonal + DDD) que mantiene CRUD de `User` y `
 - Controller reportes: `infrastructure/entrypoint/desktop/controller/ReportController.java`
 - Puertos salida: `application/port/out/report/*` (`NinoReportQueryPort`, `ReportExporterPort`, `ReportNotificationPort`)
 - Caso de uso consultas: `application/service/report/ExecuteNinoReportService.java`
-- JDBC consultas (PreparedStatement): `infrastructure/adapter/persistence/report/NinoReportQueryMySQLAdapter.java`
+- JDBC consultas (PreparedStatement): `infrastructure/adapter/persistence/report/NinoReportQueryPostgresAdapter.java`
 - Strategy export: `ReportExporterPort` + `Csv/Json/Xlsx/PdfReportExporterAdapter`
 - SMTP: reutiliza `EmailSenderPort`/`JavaMailEmailSenderAdapter` + `EmailReportNotificationAdapter`
 
@@ -44,3 +44,5 @@ mvn -q -DskipTests package
 mvn -q exec:java -Dexec.mainClass=com.jcaa.usersmanagement.Main
 ```
 Configurar DB/SMTP en `src/main/resources/application.properties` o mediante las variables de entorno `DB_PASS` y `SMTP_PASS` (no subir credenciales reales).
+
+

@@ -27,16 +27,16 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
- * Tests for UserRepositoryMySQL.
+ * Tests for UserRepositoryPostgres.
  *
- * <p>Covers all public methods with their branches: save() — happy path, INSERT failure, user not
- * found after insert (orElseThrow); update() — happy path, UPDATE failure; getById() — found, not
- * found, SQLException; getByEmail() — found, not found, SQLException; getAll() — happy path,
- * SQLException; delete() — happy path, SQLException.
+ * <p>Covers all public methods with their branches: save() â€” happy path, INSERT failure, user not
+ * found after insert (orElseThrow); update() â€” happy path, UPDATE failure; getById() â€” found, not
+ * found, SQLException; getByEmail() â€” found, not found, SQLException; getAll() â€” happy path,
+ * SQLException; delete() â€” happy path, SQLException.
  */
-@DisplayName("UserRepositoryMySQL")
+@DisplayName("UserRepositoryPostgres")
 @ExtendWith(MockitoExtension.class)
-class UserRepositoryMySQLTest {
+class UserRepositoryPostgresTest {
 
   private static final String ID = "u-001";
   private static final String NAME = "John Doe";
@@ -51,14 +51,14 @@ class UserRepositoryMySQLTest {
   @Mock private PreparedStatement statement;
   @Mock private ResultSet resultSet;
 
-  private UserRepositoryMySQL repository;
+  private UserRepositoryPostgres repository;
   private UserModel userModel;
   private UserId userId;
   private UserEmail userEmail;
 
   @BeforeEach
   void setUp() {
-    repository = new UserRepositoryMySQL(connection);
+    repository = new UserRepositoryPostgres(connection);
     userId = new UserId(ID);
     userEmail = new UserEmail(EMAIL);
     userModel =
@@ -71,7 +71,7 @@ class UserRepositoryMySQLTest {
             UserStatus.ACTIVE);
   }
 
-  // Helper: wire connection → statement → resultSet
+  // Helper: wire connection â†’ statement â†’ resultSet
   private void configureStatementAndResultSet() throws SQLException {
     when(connection.prepareStatement(anyString())).thenReturn(statement);
     when(statement.executeQuery()).thenReturn(resultSet);
@@ -89,7 +89,7 @@ class UserRepositoryMySQLTest {
     when(resultSet.getString("updated_at")).thenReturn(UPDATED_AT);
   }
 
-  // ── save() — happy path
+  // â”€â”€ save() â€” happy path
 
   @Test
   @DisplayName("save() executes INSERT and returns the persisted user fetched by id")
@@ -110,7 +110,7 @@ class UserRepositoryMySQLTest {
         () -> assertEquals(EMAIL, result.getEmail().value(), "email"));
   }
 
-  // ── save() — INSERT fails → PersistenceException
+  // â”€â”€ save() â€” INSERT fails â†’ PersistenceException
 
   @Test
   @DisplayName("save() throws PersistenceException when INSERT raises SQLException")
@@ -126,7 +126,7 @@ class UserRepositoryMySQLTest {
         "must throw PersistenceException when INSERT raises SQLException");
   }
 
-  // ── save() → findByIdOrFail — user not found after insert → UserNotFoundException
+  // â”€â”€ save() â†’ findByIdOrFail â€” user not found after insert â†’ UserNotFoundException
 
   @Test
   @DisplayName("save() throws UserNotFoundException when the saved user cannot be found")
@@ -142,7 +142,7 @@ class UserRepositoryMySQLTest {
         "must throw UserNotFoundException when SELECT returns no rows after INSERT");
   }
 
-  // ── update() — happy path
+  // â”€â”€ update() â€” happy path
 
   @Test
   @DisplayName("update() executes UPDATE and returns the refreshed user fetched by id")
@@ -159,7 +159,7 @@ class UserRepositoryMySQLTest {
     assertEquals(ID, result.getId().value(), "id must match the updated user");
   }
 
-  // ── update() — UPDATE fails → PersistenceException
+  // â”€â”€ update() â€” UPDATE fails â†’ PersistenceException
 
   @Test
   @DisplayName("update() throws PersistenceException when UPDATE raises SQLException")
@@ -175,7 +175,7 @@ class UserRepositoryMySQLTest {
         "must throw PersistenceException when UPDATE raises SQLException");
   }
 
-  // ── getById() — row found → Optional.of(user)
+  // â”€â”€ getById() â€” row found â†’ Optional.of(user)
 
   @Test
   @DisplayName("getById() returns Optional.of(user) when a matching row exists")
@@ -195,7 +195,7 @@ class UserRepositoryMySQLTest {
         () -> assertEquals(ID, result.get().getId().value(), "id"));
   }
 
-  // ── getById() — no row → Optional.empty()
+  // â”€â”€ getById() â€” no row â†’ Optional.empty()
 
   @Test
   @DisplayName("getById() returns Optional.empty() when no matching row exists")
@@ -211,7 +211,7 @@ class UserRepositoryMySQLTest {
     assertTrue(result.isEmpty(), "must return Optional.empty() when no row matches the id");
   }
 
-  // ── getById() — SQLException → PersistenceException (from prepareStatement)
+  // â”€â”€ getById() â€” SQLException â†’ PersistenceException (from prepareStatement)
 
   @Test
   @DisplayName("getById() throws PersistenceException when prepareStatement raises SQLException")
@@ -226,7 +226,7 @@ class UserRepositoryMySQLTest {
         "must throw PersistenceException when prepareStatement raises SQLException");
   }
 
-  // ── getById() — SQLException → PersistenceException (from executeQuery, inside try body)
+  // â”€â”€ getById() â€” SQLException â†’ PersistenceException (from executeQuery, inside try body)
 
   @Test
   @DisplayName("getById() throws PersistenceException when executeQuery raises SQLException")
@@ -242,7 +242,7 @@ class UserRepositoryMySQLTest {
         "must throw PersistenceException when executeQuery raises SQLException inside the try block");
   }
 
-  // ── getById() — SQLException → PersistenceException (from statement.close() after normal exit)
+  // â”€â”€ getById() â€” SQLException â†’ PersistenceException (from statement.close() after normal exit)
 
   @Test
   @DisplayName(
@@ -261,7 +261,7 @@ class UserRepositoryMySQLTest {
         "must throw PersistenceException when PreparedStatement.close() raises SQLException after normal body exit");
   }
 
-  // ── getByEmail() — row found → Optional.of(user)
+  // â”€â”€ getByEmail() â€” row found â†’ Optional.of(user)
 
   @Test
   @DisplayName("getByEmail() returns Optional.of(user) when a matching row exists")
@@ -281,7 +281,7 @@ class UserRepositoryMySQLTest {
         () -> assertEquals(EMAIL, result.get().getEmail().value(), "email"));
   }
 
-  // ── getByEmail() — no row → Optional.empty()
+  // â”€â”€ getByEmail() â€” no row â†’ Optional.empty()
 
   @Test
   @DisplayName("getByEmail() returns Optional.empty() when no matching row exists")
@@ -297,7 +297,7 @@ class UserRepositoryMySQLTest {
     assertTrue(result.isEmpty(), "must return Optional.empty() when no row matches the email");
   }
 
-  // ── getByEmail() — SQLException → PersistenceException (from prepareStatement)
+  // â”€â”€ getByEmail() â€” SQLException â†’ PersistenceException (from prepareStatement)
 
   @Test
   @DisplayName("getByEmail() throws PersistenceException when prepareStatement raises SQLException")
@@ -312,7 +312,7 @@ class UserRepositoryMySQLTest {
         "must throw PersistenceException when prepareStatement raises SQLException");
   }
 
-  // ── getByEmail() — SQLException → PersistenceException (from executeQuery, inside try body)
+  // â”€â”€ getByEmail() â€” SQLException â†’ PersistenceException (from executeQuery, inside try body)
 
   @Test
   @DisplayName("getByEmail() throws PersistenceException when executeQuery raises SQLException")
@@ -328,7 +328,7 @@ class UserRepositoryMySQLTest {
         "must throw PersistenceException when executeQuery raises SQLException inside the try block");
   }
 
-  // ── getByEmail() — SQLException → PersistenceException (from statement.close() after normal
+  // â”€â”€ getByEmail() â€” SQLException â†’ PersistenceException (from statement.close() after normal
   // exit)
 
   @Test
@@ -348,7 +348,7 @@ class UserRepositoryMySQLTest {
         "must throw PersistenceException when PreparedStatement.close() raises SQLException after normal body exit");
   }
 
-  // ── getAll() — happy path
+  // â”€â”€ getAll() â€” happy path
 
   @Test
   @DisplayName("getAll() returns one model per row in the result set")
@@ -368,7 +368,7 @@ class UserRepositoryMySQLTest {
         () -> assertEquals(ID, result.get(0).getId().value(), "first user id"));
   }
 
-  // ── getAll() — SQLException → PersistenceException
+  // â”€â”€ getAll() â€” SQLException â†’ PersistenceException
 
   @Test
   @DisplayName("getAll() throws PersistenceException when the query raises SQLException")
@@ -383,7 +383,7 @@ class UserRepositoryMySQLTest {
         "must throw PersistenceException when SELECT raises SQLException");
   }
 
-  // ── delete() — happy path
+  // â”€â”€ delete() â€” happy path
 
   @Test
   @DisplayName("delete() executes DELETE without throwing")
@@ -397,7 +397,7 @@ class UserRepositoryMySQLTest {
         "delete() must not throw when DELETE executes successfully");
   }
 
-  // ── delete() — SQLException → PersistenceException
+  // â”€â”€ delete() â€” SQLException â†’ PersistenceException
 
   @Test
   @DisplayName("delete() throws PersistenceException when DELETE raises SQLException")
@@ -412,3 +412,4 @@ class UserRepositoryMySQLTest {
         "must throw PersistenceException when DELETE raises SQLException");
   }
 }
+

@@ -22,7 +22,7 @@ import lombok.extern.java.Log;
 
 @Log
 @RequiredArgsConstructor
-public final class NinoRepositoryMySQL
+public final class NinoRepositoryPostgres
     implements SaveNinoPort,
         UpdateNinoPort,
         GetNinoByIdentityNumberPort,
@@ -142,3 +142,4 @@ public final class NinoRepositoryMySQL
             () -> NinoNotFoundException.becauseIdentityNumberWasNotFound(identityNumber.value()));
   }
 }
+
